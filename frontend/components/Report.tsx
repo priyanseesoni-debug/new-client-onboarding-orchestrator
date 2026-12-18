@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { useState, useRef } from "react";
 import type { Audit, Finding } from "../types";
 import type { Workspace } from "../hooks/useWorkspace";
@@ -105,7 +106,7 @@ export default function ReportView({ a, w }: { a: Audit; w: Workspace }) {
         <h3>Consolidation</h3>
         {raw} original · {raw - f.length} merged · {f.length} unique · {done}{" "}
         contributors · {f.filter((x) => x.review).length} requiring review
-        <div className="grid2">
+        <div className="grid2 distributions">
           {(["severity", "department", "priority"] as const).map((k) => (
             <section key={k}>
               <h3 className="capitalize">{k}</h3>
@@ -125,57 +126,72 @@ export default function ReportView({ a, w }: { a: Audit; w: Workspace }) {
               })}
             </section>
           ))}
-          <section>
-            <h3>Business impact vs. effort</h3>
-            <p>
-              Each cell counts recommendations. A dash means none. Both scales
-              run from 1 (low) to 5 (high).
-            </p>
-            <table className="impact-grid">
-              <thead>
-                <tr>
-                  <td />
-                  <th scope="colgroup" colSpan={5}>
-                    Effort →
-                  </th>
-                </tr>
-                <tr>
-                  <th scope="col">Impact ↓</th>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <th scope="col" key={n}>
-                      {n}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {[1, 2, 3, 4, 5].map((impact) => (
-                  <tr key={impact}>
-                    <th scope="row">{impact}</th>
-                    {[1, 2, 3, 4, 5].map((effort) => {
-                      const matches = f.filter(
-                        (x) => x.impact === impact && x.effort === effort,
-                      );
-                      return (
-                        <td
-                          key={effort}
-                          title={matches.map((x) => x.title).join(", ")}
-                          className={matches.length ? "blue" : ""}
-                        >
-                          {matches.length || "—"}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p>
-              Look at the bottom left first for high-impact changes that take
-              little effort.
-            </p>
-          </section>
         </div>
+        <section className="action-guide">
+          <h2>What should we tackle first?</h2>
+          <p>
+            Impact estimates the business benefit. Effort estimates how much
+            work the change takes. Select a change to check its evidence.
+          </p>
+          {f.map((x) => {
+            const quick = x.impact >= 4 && x.effort <= 2;
+            const label = x.review
+              ? "Verify first"
+              : quick
+                ? "Quick win"
+                : x.impact >= 4
+                  ? "Plan ahead"
+                  : x.effort <= 2
+                    ? "Small improvement"
+                    : "Lower priority";
+            const level = (n: number) =>
+              n >= 4 ? "High" : n === 3 ? "Medium" : "Low";
+            return (
+              <div className="action-line" key={x.id}>
+                <span
+                  className={
+                    "badge " + (x.review ? "gold" : quick ? "green" : "blue")
+                  }
+                >
+                  {label}
+                </span>
+                <button className="link" onClick={() => open(x)}>
+                  {x.action
+                    .replace(
+                      "Compress the hero and preload its responsive source",
+                      "Reduce the homepage banner image size and load it sooner",
+                    )
+                    .replace(
+                      "Pin the primary action above the fold",
+                      "Show the main button without making mobile users scroll",
+                    )}{" "}
+                  <ArrowUpRight
+                    size={15}
+                    className="shrink-0"
+                    aria-hidden="true"
+                  />
+                </button>
+                <span className="printOnly">{x.action}</span>
+                <div>
+                  <b>{level(x.impact)} impact</b> · {x.impact}/5
+                  <progress
+                    aria-label="Business impact"
+                    value={x.impact}
+                    max={5}
+                  />
+                </div>
+                <div>
+                  <b>{level(x.effort)} effort</b> · {x.effort}/5
+                  <progress
+                    aria-label="Implementation effort"
+                    value={x.effort}
+                    max={5}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </section>
         {f.some((x) => x.sources.includes("Competitor")) && (
           <>
             <h3>Competitor comparison · synthetic, unverified</h3>

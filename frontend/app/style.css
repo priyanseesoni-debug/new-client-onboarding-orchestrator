@@ -515,27 +515,47 @@ progress {
   accent-color: #12aa95;
   margin: 14px 0;
 }
-.impact-grid {
-  border-spacing: 3px;
-  border-collapse: separate;
-  margin: 8px 0;
+@media (min-width: 1150px) {
+  .grid2.distributions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
-.impact-grid :is(th, td) {
-  text-align: center;
-  padding: 4px 1px;
-  border: 0;
-  border-radius: 4px;
+.action-guide > p {
+  margin-bottom: 18px;
 }
-.impact-grid th {
-  color: var(--ink);
+.action-line {
+  display: grid;
+  grid-template-columns: 145px 1fr 150px 150px;
+  gap: 18px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  font-size: 12px;
+  break-inside: avoid;
 }
-.impact-grid tbody td {
-  width: 15%;
-  color: #8593a8;
+.action-line .badge {
+  justify-self: start;
 }
-.impact-grid tbody td.blue {
-  color: #184eb1;
-  font-weight: 650;
+.action-line button {
+  text-align: left;
+}
+.action-line progress {
+  margin: 5px 0 0;
+  height: 8px;
+}
+.action-line div:last-child progress {
+  accent-color: #5473d8;
+}
+@media (max-width: 1100px), print {
+  .action-line {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .action-line .badge,
+  .action-line button,
+  .action-line .printOnly {
+    grid-column: 1/-1;
+  }
 }
 dialog,
 .popover {
@@ -744,4 +764,21 @@ dialog::backdrop {
   * {
     print-color-adjust: exact;
   }
+}
+.action-line progress {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  background: #edf1f7;
+  overflow: hidden;
+}
+.action-line progress::-webkit-progress-bar {
+  background: #edf1f7;
+}
+.action-line progress::-webkit-progress-value {
+  background: #0c9984;
+  border-radius: 8px;
+}
+.action-line div:last-child progress::-webkit-progress-value {
+  background: #5473d8;
 }
