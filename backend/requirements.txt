@@ -1,0 +1,8 @@
+fastapi>=0.115,<1
+uvicorn
+sqlalchemy>=2,<3
+alembic
+psycopg[binary]
+redis
+pytest
+httpx
