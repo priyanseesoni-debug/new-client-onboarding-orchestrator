@@ -126,25 +126,54 @@ export default function ReportView({ a, w }: { a: Audit; w: Workspace }) {
             </section>
           ))}
           <section>
-            <h3>Impact ↓ vs effort → (1–5)</h3>
-            <div className="matrix">
-              {Array.from({ length: 25 }, (_, i) => {
-                const list = f.filter(
-                  (x) =>
-                    x.impact === 1 + Math.floor(i / 5) &&
-                    x.effort === 1 + (i % 5),
-                );
-                return (
-                  <span
-                    key={i}
-                    title={list.map((x) => x.title).join(", ")}
-                    className={list.length ? "blue" : ""}
-                  >
-                    {list.length || "·"}
-                  </span>
-                );
-              })}
-            </div>
+            <h3>Business impact vs. effort</h3>
+            <p>
+              Each cell counts recommendations. A dash means none. Both scales
+              run from 1 (low) to 5 (high).
+            </p>
+            <table className="impact-grid">
+              <thead>
+                <tr>
+                  <td />
+                  <th scope="colgroup" colSpan={5}>
+                    Effort →
+                  </th>
+                </tr>
+                <tr>
+                  <th scope="col">Impact ↓</th>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <th scope="col" key={n}>
+                      {n}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[1, 2, 3, 4, 5].map((impact) => (
+                  <tr key={impact}>
+                    <th scope="row">{impact}</th>
+                    {[1, 2, 3, 4, 5].map((effort) => {
+                      const matches = f.filter(
+                        (x) => x.impact === impact && x.effort === effort,
+                      );
+                      return (
+                        <td
+                          key={effort}
+                          title={matches.map((x) => x.title).join(", ")}
+                          className={matches.length ? "blue" : ""}
+                        >
+                          {matches.length || "—"}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>
+              Look at the bottom left first for high-impact changes that take
+              little effort.
+            </p>
           </section>
         </div>
         {f.some((x) => x.sources.includes("Competitor")) && (
@@ -307,7 +336,7 @@ export default function ReportView({ a, w }: { a: Audit; w: Workspace }) {
             value={q}
             onChange={(e) => ask(e.target.value)}
           />
-          <button className="primary">Ask</button>
+          <button className="primary shrink-0 whitespace-nowrap">Ask</button>
         </form>
       </article>
       <dialog ref={drawer}>
